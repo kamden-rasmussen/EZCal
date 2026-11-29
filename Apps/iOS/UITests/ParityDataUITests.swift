@@ -19,6 +19,7 @@ final class ParityDataUITests: EZCalUITestCase {
         openSettings()
         XCTAssertTrue(anyEl("showWeekendsToggle").waitForExistence(timeout: 5))
         reveal(anyEl("weekStartPicker"))
+        reveal(anyEl("timeStepPicker"))
         reveal(anyEl("hourHeightSlider"))
         reveal(anyEl("appearancePicker"))
         reveal(anyEl("defaultVideoPicker"))

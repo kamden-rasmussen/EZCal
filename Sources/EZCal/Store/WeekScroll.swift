@@ -7,6 +7,10 @@ import Foundation
 /// (`weekSwipeByDayKey`, on by default) is on; then `visibleDays`/`fetchRange` follow `anchor` like macOS.
 extension CalendarStore {
     static let weekSwipeByDayKey = "weekSwipeByDay"
+    /// Minute step of the iOS event editor's time pickers (issue #217): 1, 5 or 15.
+    static let timeStepKey = "timeStepMinutes"
+    static let defaultTimeStep = 5
+    static let timeStepChoices: [(label: String, minutes: Int)] = [("1 minute", 1), ("5 minutes", 5), ("15 minutes", 15)]
     /// Seconds between background refreshes; 0 means manual only.
     static let refreshIntervalKey = "refreshIntervalSeconds"
     static let defaultRefreshInterval = 300
