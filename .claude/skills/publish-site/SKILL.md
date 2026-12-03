@@ -17,6 +17,12 @@ Pages live in `site/` (plain HTML/CSS/JS). Cloudflare Pages project `ezcal`, dir
 4. Deploy: `scripts/site-demo/deploy.py` (`--package-only` to just build the zip). Needs Ardia running and signed in to Cloudflare. This publishes publicly: only when the user asked.
 5. Confirm the printed live checks.
 
+## Privacy and terms
+
+`ezcal.dev/privacy` and `/terms` are generated from `PRIVACY.md` and `TERMS.md` by `scripts/site-demo/policies.py`
+(run automatically by `deploy.py`). Edit the markdown, not the HTML. Google's OAuth branding links to these URLs,
+so they must stay online.
+
 ## How recording works
 
 `record.sh` copies the app into `build/site-demo/`, adds `DemoDirector.swift` and the hooks in `patch.py`,

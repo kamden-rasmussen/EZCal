@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EZCal Privacy Policy</title>
+<meta name="description" content="EZCal Privacy Policy">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/icon.png" alt="" width="26" height="26"><span>EZCal</span></a>
+    <a class="btn btn-ghost" href="https://github.com/kamden-rasmussen/EZCal/issues">Support</a>
+  </div>
+</header>
+
+<main class="wrap narrow guide">
+<h1>EZCal Privacy Policy</h1>
+<p><i>Last updated: October 16, 2026</i></p>
+<p>EZCal is a free, open-source calendar app for macOS and iOS. This policy explains what happens to your data when you use it. The short version: <b>EZCal has no servers and no accounts. Your data goes between your device and the services you connect (Google, Zoom, Apple Calendar), and nowhere else.</b></p>
+<p>The developer of EZCal (Kamden Rasmussen, "we") does not receive, collect, store, sell, or share your personal data.</p>
+<h2>What EZCal accesses</h2>
+<p>Only when you choose to connect them:</p>
+<ul><li><b>Google account</b>: your email address and basic profile (to show which account is signed in), your Google Calendar events and calendars (read and write, so you can create, edit, delete and RSVP), and your organization's directory contacts (read-only, to suggest coworkers and check their availability).
+</li><li><b>Zoom account</b>: permission to create, update and delete Zoom meetings on your behalf (<code>meeting:write:meeting</code>, <code>meeting:update:meeting</code>, <code>meeting:delete:meeting</code>). EZCal does not read your existing meetings, recordings, chats, or contacts.
+</li><li><b>Apple Calendar / Reminders</b>: calendars and reminders already on your Mac or iPhone, through Apple's system permission prompt.
+</li><li><b>Calendar subscriptions</b>: any <code>.ics</code> / <code>webcal://</code> URL you paste in. EZCal downloads it from that address.
+</li></ul>
+<h2>Where your data is stored</h2>
+<ul><li>Everything is stored <b>on your device</b>. Sign-in tokens (Google and Zoom) are kept in the macOS/iOS <b>Keychain</b>. Preferences and cached calendar data are stored locally on your device.
+</li><li>EZCal does not send your calendar data, tokens, or meeting details to the developer or to any third party other than the service they belong to (Google, Zoom).
+</li><li>Your requests go directly from your device to Google's and Zoom's APIs, and are governed by their privacy policies:
+<ul><li>Google: <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a>
+</li><li>Zoom: <a href="https://explore.zoom.us/en/privacy/">https://explore.zoom.us/en/privacy/</a>
+</li></ul>
+</li></ul>
+<h2>What we do not do</h2>
+<ul><li>No analytics, tracking, advertising, or crash-reporting services.
+</li><li>No selling, renting, or sharing of personal data.
+</li><li>No use of your data to train AI or machine-learning models.
+</li><li>No use of Google or Zoom data for anything except the features you see in the app.
+</li></ul>
+<p>EZCal's use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+<h2>Network requests EZCal makes</h2>
+<p>Besides Google, Zoom, and any calendar subscription URLs you add, EZCal checks GitHub's public releases API (<code>api.github.com</code>) to see whether an update is available. This request contains no personal data.</p>
+<h2>Optional local agent access (MCP)</h2>
+<p>If you turn on <b>Settings → Agents</b>, EZCal runs a server that listens only on your own machine (<code>127.0.0.1</code>) and requires an access token kept in your Keychain. It is off by default. When on, AI agents you configure on your Mac can read or change your calendar through EZCal. What those agents do with the data is governed by the agent's own provider; EZCal itself does not send the data anywhere. A <b>Read-only</b> switch limits agents to viewing.</p>
+<h2>Your rights and choices</h2>
+<p>Because we hold none of your data, there is nothing for us to access, export, correct, or delete on our side. You control your data directly:</p>
+<ul><li><b>Access, correct, or delete your calendar data</b>: do it in Google Calendar, Zoom, or Apple Calendar. EZCal shows and edits the same data.
+</li><li><b>Disconnect an account</b>: use <b>Settings</b> in EZCal to sign out of Google or disconnect Zoom. This removes the stored tokens from your Keychain.
+</li><li><b>Revoke access at the source</b>:
+<ul><li>Google: <a href="https://myaccount.google.com/permissions">https://myaccount.google.com/permissions</a>
+</li><li>Zoom: Zoom App Marketplace → Manage → Installed Apps → EZCal → Uninstall
+</li></ul>
+</li><li><b>Delete all local data</b>: delete the app and its data (on macOS, remove EZCal and its preferences; Keychain entries are removed when you disconnect accounts).
+</li></ul>
+<p>Depending on where you live (for example under GDPR or CCPA), you may have rights to access, correct, delete, port, or object to the processing of your personal data. Since we don't collect your personal data, these rights are exercised through the controls above and with Google and Zoom directly. If you have a question or want to make a request, contact us using the details below and we'll respond promptly.</p>
+<h2>Children</h2>
+<p>EZCal is not directed to children under 13, and we do not knowingly collect any data from anyone.</p>
+<h2>Changes</h2>
+<p>If this policy changes, the updated version will be posted here with a new "Last updated" date. Because EZCal is open source, every change is also visible in the repository's history.</p>
+<h2>Contact</h2>
+<p>Questions or requests: open an issue at <a href="https://github.com/kamden-rasmussen/EZCal/issues">https://github.com/kamden-rasmussen/EZCal/issues</a>.</p>
+<p>Source code: <a href="https://github.com/kamden-rasmussen/EZCal">https://github.com/kamden-rasmussen/EZCal</a></p>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>EZCal is MIT-licensed open-source software. Not affiliated with Google, Apple or Zoom.</span>
+    <span><a href="index.html">Home</a> · <a href="privacy">Privacy</a> · <a href="terms">Terms</a></span>
+  </div>
+</footer>
+</body>
+</html>
