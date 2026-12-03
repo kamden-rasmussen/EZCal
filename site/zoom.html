@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using Zoom with EZCal</title>
+<meta name="description" content="How to add, use and remove the EZCal integration for Zoom.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/icon.png" alt="" width="26" height="26"><span>EZCal</span></a>
+    <a class="btn btn-ghost" href="https://github.com/kamden-rasmussen/EZCal/issues">Support</a>
+  </div>
+</header>
+
+<main class="wrap narrow guide">
+  <h1>Using Zoom with EZCal</h1>
+  <p>EZCal for macOS can create a Zoom meeting for a calendar event, keep it in step when the event moves, and delete it when you remove it.</p>
+
+  <h2>Before you start</h2>
+  <ul>
+    <li>A Mac running macOS 14 or later.</li>
+    <li>A Zoom account.</li>
+    <li>At least one calendar in EZCal that you can edit: Google Calendar, or any calendar already set up on your Mac (such as iCloud).</li>
+  </ul>
+
+  <h2>Add the integration</h2>
+  <ol>
+    <li>Install EZCal: <code>brew install --cask kamden-rasmussen/tap/ezcal</code>. If you are testing a beta, download <b>EZCal Beta</b> from the link you were given instead; it installs beside EZCal.</li>
+    <li>Open EZCal, then open <b>Settings</b> and find the <b>Zoom</b> section.</li>
+    <li>Click <b>Connect Zoom</b>. Your browser opens Zoom's sign-in page.</li>
+    <li>Sign in and click <b>Allow</b>. When the browser says you're signed in, return to EZCal. Settings now shows <b>Connected</b>.</li>
+  </ol>
+
+  <h2>Use it</h2>
+  <h3>Create a meeting with a new event</h3>
+  <ol>
+    <li>Press <kbd>N</kbd> to start a new event, and give it a title and time.</li>
+    <li>Under the video options choose <b>Zoom</b>, and adjust the meeting options if you like.</li>
+    <li>Save with <kbd>⌘↩</kbd>. EZCal creates the meeting and adds the join link to the event.</li>
+  </ol>
+  <h3>Add a meeting to an existing event</h3>
+  <p>Open a timed event you can edit and click <b>Add Zoom meeting</b>, or press <kbd>Z</kbd>.</p>
+  <h3>Reschedule</h3>
+  <p>Move or edit the event as usual. EZCal updates the Zoom meeting to match.</p>
+  <h3>Remove a meeting</h3>
+  <p>Open the event and click <b>Remove</b> next to the meeting link, then confirm. This deletes the Zoom meeting and removes its link. Deleting the event also deletes its meeting. For recurring events, the meeting is only removed when you delete all events in the series.</p>
+  <h3>Meeting defaults</h3>
+  <p><b>Settings → Zoom</b> sets the defaults for new meetings: waiting room, mute on entry, join before host, host and participant video, and passcode.</p>
+
+  <h2>Remove the integration</h2>
+  <ol>
+    <li>In EZCal, open <b>Settings → Zoom</b> and click <b>Disconnect</b>. This deletes the Zoom sign-in tokens stored on your Mac.</li>
+    <li>To revoke access at Zoom too, sign in to the <a href="https://marketplace.zoom.us/">Zoom App Marketplace</a>, go to <b>Manage → Added Apps</b>, and remove <b>EZCal</b>.</li>
+  </ol>
+  <p>Meetings EZCal already created stay in your Zoom account after you disconnect.</p>
+
+  <h2>Permissions and your data</h2>
+  <p>EZCal asks only to create, update and delete meetings (<code>meeting:write:meeting</code>, <code>meeting:update:meeting</code>, <code>meeting:delete:meeting</code>). It has no server: requests go from your Mac to Zoom, and your sign-in tokens are kept in the macOS Keychain. See the <a href="https://github.com/kamden-rasmussen/EZCal/blob/main/PRIVACY.md">privacy policy</a>.</p>
+
+  <h2>Troubleshooting and support</h2>
+  <ul>
+    <li><b>Zoom's sign-in has expired:</b> click <b>Reconnect Zoom</b> in EZCal.</li>
+    <li><b>Your organisation restricts apps:</b> ask your Zoom admin to approve EZCal.</li>
+    <li>Anything else: <a href="https://github.com/kamden-rasmussen/EZCal/issues">open an issue on GitHub</a>.</li>
+  </ul>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>EZCal is MIT-licensed open-source software. Not affiliated with Zoom.</span>
+    <span><a href="index.html">Home</a> · <a href="https://github.com/kamden-rasmussen/EZCal/blob/main/TERMS.md">Terms</a></span>
+  </div>
+</footer>
+</body>
+</html>
