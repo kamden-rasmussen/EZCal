@@ -18,6 +18,8 @@ def fetch(path):
 
 
 def package():
+    subprocess.run([sys.executable, "-I", str(ROOT / "scripts/site-demo/policies.py")], check=True)
+    WORK.mkdir(parents=True, exist_ok=True)
     out = WORK / "deploy"
     shutil.rmtree(out, ignore_errors=True)
     shutil.copytree(ROOT / "site", out, ignore=shutil.ignore_patterns(".DS_Store"))
@@ -46,8 +48,8 @@ def publish(target):
     ardia(f"open {FORM}", "wait 9000")
     data = base64.b64encode(target.read_bytes()).decode()
     ardia(script="await page.evaluate(()=>{window.__z=[]}); return 1;")
-    for i in range(0, len(data), 900000):   # Ardia has no file upload, so send the zip in pieces
-        ardia(script=f'await page.evaluate((p)=>{{window.__z.push(p)}},"{data[i:i + 900000]}"); return 1;')
+    for i in range(0, len(data), 200000):   # Ardia has no file upload, so send the zip in pieces
+        ardia(script=f'await page.evaluate((p)=>{{window.__z.push(p)}},"{data[i:i + 200000]}"); return 1;')
     print(ardia(script="""return await page.evaluate(()=>{const el=document.querySelector('input[type=file][accept*=".zip"]');
 if(!el)return 'NO UPLOAD FIELD (signed in to Cloudflare?)';const s=atob(window.__z.join(''));delete window.__z;
 const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
