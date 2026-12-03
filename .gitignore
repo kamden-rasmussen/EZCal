@@ -5,5 +5,8 @@ build/
 xcuserdata/
 .DS_Store
 Sources/EZCal/Core/Secrets.swift
-.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/publish-site/
 Apps/iOS/Config/Local.xcconfig
