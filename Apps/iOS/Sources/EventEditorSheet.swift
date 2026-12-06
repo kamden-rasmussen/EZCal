@@ -50,12 +50,10 @@ struct EventEditorSheet: View {
 
                 Section {
                     Toggle("All-day", isOn: $draft.isAllDay).accessibilityIdentifier("editorAllDay")
-                    DatePicker("Starts", selection: $draft.start,
-                               displayedComponents: draft.isAllDay ? .date : [.date, .hourAndMinute])
-                        .accessibilityIdentifier("editorStart")
-                    DatePicker("Ends", selection: $draft.end, in: draft.start...,
-                               displayedComponents: draft.isAllDay ? .date : [.date, .hourAndMinute])
-                        .accessibilityIdentifier("editorEnd")
+                    IntervalDatePicker(title: "Starts", selection: $draft.start, allDay: draft.isAllDay,
+                                       identifier: "editorStart")
+                    IntervalDatePicker(title: "Ends", selection: $draft.end, minimumDate: draft.start,
+                                       allDay: draft.isAllDay, identifier: "editorEnd")
                     if isNew {
                         Picker("Repeat", selection: $draft.recurrence) {
                             ForEach(RecurrenceOption.allCases) { Text($0.label).tag($0) }

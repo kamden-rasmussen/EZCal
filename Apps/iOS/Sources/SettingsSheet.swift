@@ -17,6 +17,7 @@ struct SettingsSheet: View {
     @AppStorage(WidgetShared.refreshMinutesKey, store: WidgetShared.defaults) private var widgetRefreshMinutes = WidgetShared.defaultRefreshMinutes
     @AppStorage(HomeTab.showAgendaKey) private var showAgenda = true
     @AppStorage(CalendarStore.weekSwipeByDayKey) private var swipeByDay = true
+    @AppStorage(CalendarStore.timeStepKey) private var timeStep = CalendarStore.defaultTimeStep
     @AppStorage("sameTimeOrder") private var sameTimeOrder = SameTimeOrder.startFirst.rawValue
     @AppStorage(AppearanceSetting.key) private var appearance = AppearanceSetting.system.rawValue
     @State private var permissionDeniedAlert = false
@@ -77,6 +78,10 @@ struct SettingsSheet: View {
                     }
                     .accessibilityIdentifier("overlapLayoutPicker")
                     Toggle("Swipe by day", isOn: $swipeByDay)
+                    Picker("Time picker steps", selection: $timeStep) {
+                        ForEach(CalendarStore.timeStepChoices, id: \.minutes) { Text($0.label).tag($0.minutes) }
+                    }
+                    .accessibilityIdentifier("timeStepPicker")
                     Toggle("Show Agenda", isOn: $showAgenda)
                         .accessibilityIdentifier("showAgendaToggle")
                     Picker("Check for changes", selection: $refreshInterval) {
