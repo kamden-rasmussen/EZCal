@@ -24,7 +24,12 @@ struct EventDetailView: View {
     @State private var addError: String?
     /// Typing in the guest field must not trigger the panel's single-key shortcuts (E, J, Z, Y/M/N, ⌫, ↩).
     @FocusState private var guestFieldFocused: Bool
-    private var shortcutsOn: Bool { !guestFieldFocused }
+    @State private var editingNotes = false
+    @State private var notesDraft = ""
+    @State private var savingNotes = false
+    @State private var notesError: String?
+    @FocusState private var notesFocused: Bool
+    private var shortcutsOn: Bool { !guestFieldFocused && !editingNotes }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -72,12 +77,7 @@ struct EventDetailView: View {
                         info("mappin.and.ellipse") { Text(event.location).textSelection(.enabled) }
                     }
 
-                    let notes = event.notes.strippingHTML
-                    if !notes.isEmpty {
-                        info("text.alignleft") {
-                            Text(notes).font(.system(size: 13)).frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)
-                        }
-                    }
+                    notesSection
 
                     let people = event.attendees.filter { !$0.isResource }
                     if !people.isEmpty || event.canAddGuests {
@@ -146,6 +146,7 @@ struct EventDetailView: View {
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .background(Theme.side)
+        .onChange(of: event.id) { editingNotes = false; notesError = nil }
         .background {
             if shortcutsOn {
                 ShortcutProxy(key: .return) { if let u = event.meetingURL { NSWorkspace.shared.open(u) } else if event.canEdit { store.requestEdit(event) } }
@@ -161,6 +162,67 @@ struct EventDetailView: View {
             Button("Remove", role: .destructive) { Task { await store.removeZoom(from: event) } }
         } message: {
             Text("This deletes the Zoom meeting and removes its link from the event.")
+        }
+    }
+
+    // MARK: Notes
+
+    @ViewBuilder private var notesSection: some View {
+        let notes = event.notes.strippingHTML
+        let editable = CalendarStore.canEditNotes(event)
+        if editingNotes {
+            info("text.alignleft") {
+                VStack(alignment: .leading, spacing: 8) {
+                    TextEditor(text: $notesDraft)
+                        .font(.system(size: 13)).scrollContentBackground(.hidden)
+                        .focused($notesFocused).disabled(savingNotes)
+                        .frame(minHeight: 90, maxHeight: 220)
+                        .padding(6)
+                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.accent, lineWidth: 1))
+                        .accessibilityLabel("Notes")
+                    HStack(spacing: 8) {
+                        Button { saveNotes() } label: { HStack(spacing: 6) { Text("Save"); Text("⌘↩").font(.system(size: 11)).opacity(0.7) } }
+                            .buttonStyle(PrimaryButtonStyle()).keyboardShortcut(.return, modifiers: .command).disabled(savingNotes)
+                        Button("Cancel") { editingNotes = false; notesError = nil }
+                            .buttonStyle(SecondaryButtonStyle()).disabled(savingNotes)
+                        if savingNotes { ProgressView().controlSize(.small) }
+                    }
+                    if let notesError { Text(notesError).font(.system(size: 12)).foregroundStyle(.red) }
+                    else if event.isRecurring {
+                        Text("Changes this occurrence only. Use Edit to change the whole series.")
+                            .font(.system(size: 11)).foregroundStyle(Theme.text3)
+                    }
+                }
+            }
+        } else if !notes.isEmpty {
+            info("text.alignleft") {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(notes).font(.system(size: 13)).frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)
+                    if editable { Button("Edit notes") { beginEditingNotes() }.buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(Theme.accent) }
+                }
+            }
+        } else if editable {
+            info("text.alignleft") {
+                Button { beginEditingNotes() } label: { Text("Add notes").foregroundStyle(Theme.text3) }
+                    .buttonStyle(.plain).font(.system(size: 13))
+            }
+        }
+    }
+
+    private func beginEditingNotes() {
+        notesDraft = event.notes.strippingHTML; notesError = nil
+        editingNotes = true; notesFocused = true
+    }
+
+    private func saveNotes() {
+        guard !savingNotes else { return }
+        savingNotes = true; notesError = nil
+        Task {
+            do {
+                try await store.setNotes(notesDraft, for: event)
+                editingNotes = false
+            } catch { notesError = error.localizedDescription }
+            savingNotes = false
         }
     }
 

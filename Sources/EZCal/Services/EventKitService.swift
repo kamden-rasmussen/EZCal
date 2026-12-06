@@ -137,6 +137,13 @@ final class EventKitService: @unchecked Sendable {
         try store.save(ev, span: span, commit: true)
     }
 
+    /// Replaces just the notes of `event` (this occurrence, if it repeats); `notes` is stored as given.
+    func setNotes(_ notes: String, for event: CalEvent) throws {
+        guard let ev = find(event) else { throw APIError.invalid("That event no longer exists in Calendar.") }
+        ev.notes = notes.isEmpty ? nil : notes
+        try store.save(ev, span: .thisEvent, commit: true)
+    }
+
     func delete(_ event: CalEvent, span: EKSpan = .thisEvent) throws {
         guard let ev = find(event) else { return }
         try store.remove(ev, span: span, commit: true)
