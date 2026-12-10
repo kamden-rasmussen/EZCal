@@ -21,6 +21,13 @@ extension CalendarStore {
 
     var focusedEvent: CalEvent? { focusedEventID.flatMap { id in displayEvents.first { $0.id == id } } }
 
+    /// The event the Event-menu keys act on: the one open in the detail panel, else the keyboard-focused one.
+    /// The panel binds the same bare keys itself, so which handler receives a key press varies; both must agree.
+    var commandTarget: CalEvent? {
+        if case .detail(let e) = sheet { return e }
+        return focusedEvent
+    }
+
     /// Whether the docked event-detail panel (`ContentView`'s right-hand column) is currently open.
     var isShowingDetail: Bool { if case .detail = sheet { return true }; return false }
 
@@ -86,7 +93,7 @@ extension CalendarStore {
     /// opening it — see issue #30.
     /// Pulled out from `joinMeeting()` so tests can check the branching without actually opening a URL.
     func joinMeetingDecision() -> JoinDecision {
-        if let e = focusedEvent {
+        if let e = commandTarget {
             guard let url = e.meetingURL else { return .error("That event has no video link.") }
             return e.isJoinable() ? .open(url) : .confirm(e)
         }
@@ -121,8 +128,8 @@ extension CalendarStore {
     }
 
     func openFocused() { if sheet == nil, let e = focusedEvent { sheet = .detail(e) } }
-    func editFocused() { if sheet == nil, let e = focusedEvent, e.canModify || e.isGuestInviteOnly { requestEdit(e) } }
-    func deleteFocused() { if sheet == nil, let e = focusedEvent, e.canEdit { requestDelete(e) } }
+    func editFocused() { if sheet == nil || isShowingDetail, let e = commandTarget, e.canModify || e.isGuestInviteOnly { requestEdit(e) } }
+    func deleteFocused() { if sheet == nil || isShowingDetail, let e = commandTarget, e.canEdit { requestDelete(e) } }
 
     func toggleSidebar() { columnVisibility = columnVisibility == .detailOnly ? .all : .detailOnly }
 

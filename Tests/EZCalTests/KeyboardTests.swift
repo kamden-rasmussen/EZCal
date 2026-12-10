@@ -120,6 +120,24 @@ final class KeyboardTests: XCTestCase {
         XCTAssertNil(store.errorMessage)
     }
 
+    func testMenuKeysActOnTheOpenPanelEvenWithoutFocus() {
+        let store = CalendarStore()
+        let open = event(id: "open", start: Date().addingTimeInterval(-300), minutes: 30)
+        let other = event(id: "other", start: Date().addingTimeInterval(-300), minutes: 30)
+        store.calendars = [Source(id: "s", accountId: "a", calendarId: "c", name: "Cal", colorHex: "#fff", kind: .calendar)]
+        store.eventsBySource["s"] = [open, other]
+        store.rebuildDisplay()
+        store.focusedEventID = other.id
+        store.sheet = .detail(open)
+        XCTAssertEqual(store.commandTarget?.id, open.id)
+        XCTAssertEqual(store.joinMeetingDecision(), .open(open.meetingURL!))
+
+        store.focusedEventID = nil
+        XCTAssertEqual(store.commandTarget?.id, open.id)
+        store.deleteFocused()
+        XCTAssertEqual(store.deleteRequest?.id, open.id)
+    }
+
     func testJoinMeetingOpensDirectlyWhenFocusedEventIsInProgress() {
         // Checks the decision only (never `joinMeeting()` itself here) so this doesn't actually
         // shell out to NSWorkspace and launch a real app during the test run.
