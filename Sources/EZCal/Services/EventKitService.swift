@@ -86,7 +86,8 @@ final class EventKitService: @unchecked Sendable {
             zoomMeetingID: ZoomNotes.meetingID(in: rawNotes),
             isTentative: e.availability == .tentative || me?.response == "tentative",
             isDeclined: me?.response == "declined",
-            alertMinutes: EventAlert.minutes(from: e.alarms)
+            alertMinutes: EventAlert.minutes(from: e.alarms),
+            isOwnCalendar: source.isOwned
         )
     }
 

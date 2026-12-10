@@ -738,7 +738,8 @@ final class CalendarStore {
             for await r in group { out += r.events }
         }
         var seen = Set<String>()
-        upcoming = out
+        // Own calendars first, so when an invite shows on both a followed and an own calendar the own copy survives.
+        upcoming = (out.filter(\.isOwn) + out.filter { !$0.isOwn })
             .filter { !$0.isAllDay && !$0.isDeclined && $0.end > now && seen.insert($0.uid + "\($0.start.timeIntervalSince1970)").inserted }
             .sorted { $0.start < $1.start }
         updateMenuBarText()

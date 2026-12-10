@@ -45,7 +45,7 @@ extension CalendarStore {
                 colorHex: s.colorHex, sourceName: s.name, ownerName: owner.map { $0.split(separator: " ").first.map(String.init) ?? $0 },
                 isOverlay: s.kind == .person, canEdit: s.canWrite, isBusyOnly: busy, isRecurring: recurring,
                 recurringEventId: recurring ? "\(s.id)|\(title)|series" : nil,
-                zoomMeetingID: nil, isTentative: false, isDeclined: false))
+                zoomMeetingID: nil, isTentative: false, isDeclined: false, isOwnCalendar: s.isOwned))
         }
 
         for w in -1...1 {

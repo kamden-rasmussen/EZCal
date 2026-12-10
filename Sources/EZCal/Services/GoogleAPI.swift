@@ -338,7 +338,8 @@ enum EventMapper {
             isTentative: me?.response == "tentative",
             isDeclined: me?.response == "declined",
             alertMinutes: EventAlert.minutes(fromGoogle: g.reminders?.useDefault ?? (g.reminders == nil ? true : nil),
-                                             overrides: g.reminders?.overrides?.map { ($0.method, $0.minutes) })
+                                             overrides: g.reminders?.overrides?.map { ($0.method, $0.minutes) }),
+            isOwnCalendar: source.isOwned
         )
     }
 

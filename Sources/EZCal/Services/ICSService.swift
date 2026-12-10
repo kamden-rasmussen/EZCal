@@ -129,7 +129,7 @@ final class ICSService: @unchecked Sendable {
                 htmlLink: ev.url, meetingURL: MeetingLink.find(in: [ev.location, ev.description, ev.url?.absoluteString ?? ""]),
                 colorHex: source.colorHex, sourceName: source.name,
                 ownerName: nil, isOverlay: false, canEdit: false, isBusyOnly: false,
-                isRecurring: ev.recurrence != nil, zoomMeetingID: nil, isTentative: false, isDeclined: false)
+                isRecurring: ev.recurrence != nil, zoomMeetingID: nil, isTentative: false, isDeclined: false, isOwnCalendar: false)
         }
     }
 
