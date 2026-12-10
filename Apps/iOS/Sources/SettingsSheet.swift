@@ -110,6 +110,7 @@ struct SettingsSheet: View {
                 }
                 Section("Default alerts for new events") { DefaultAlertsSettingsRows() }
                 Section("Default calendar for new events") { DefaultCalendarSettingsRows() }
+                Section("My calendars") { MyCalendarsSettingsRows() }
                 Section("Widget") {
                     Picker("Refresh", selection: $widgetRefreshMinutes) {
                         ForEach(WidgetShared.refreshChoices, id: \.minutes) { Text($0.label).tag($0.minutes) }
