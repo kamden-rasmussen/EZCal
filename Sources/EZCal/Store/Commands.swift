@@ -48,8 +48,13 @@ extension CalendarStore {
             focusedEventID = list[min(max(i + delta, 0), list.count - 1)].id
         } else {
             let now = Date()
+            // Nothing focused yet: default to the user's own calendars; followed calendars only as a fallback.
+            let own = list.filter(\.isOwn)
             let next = nextMeeting.flatMap { n in list.first { $0.id == n.id } }
-            focusedEventID = (delta > 0 ? (next ?? list.first { $0.end >= now } ?? list.first) : list.last)?.id
+            let pick = delta > 0
+                ? (next ?? own.first { $0.end >= now } ?? list.first { $0.end >= now } ?? list.first)
+                : (own.last ?? list.last)
+            focusedEventID = pick?.id
         }
     }
 
@@ -88,7 +93,7 @@ extension CalendarStore {
 
     enum JoinDecision: Equatable { case open(URL), confirm(CalEvent), choose([CalEvent]), error(String) }
 
-    /// Focused event's call, else the next upcoming one. Joins directly only within 10 minutes before
+    /// Focused event's call (any calendar), else the next upcoming one on one of the user's own calendars. Joins directly only within 10 minutes before
     /// the start through the end; any other meeting asks for confirmation first rather than silently
     /// opening it — see issue #30.
     /// Pulled out from `joinMeeting()` so tests can check the branching without actually opening a URL.

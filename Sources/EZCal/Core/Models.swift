@@ -20,6 +20,9 @@ struct Source: Codable, Identifiable, Hashable, Sendable {
     var accessRole: String = "reader"
 
     var canWrite: Bool { accessRole == "owner" || accessRole == "writer" }
+    /// A calendar the user owns, as opposed to one they follow: a coworker overlay, a read-only/shared
+    /// (reader, writer, freeBusyReader) calendar or an .ics subscription.
+    var isOwned: Bool { kind == .calendar && !isICS && accessRole == "owner" }
     var color: Color { Color(hex: colorHex) }
     /// Calendars that come from macOS (iCloud etc.) via EventKit rather than the Google API.
     var isEventKit: Bool { id.hasPrefix("ek|") }
@@ -122,6 +125,12 @@ struct CalEvent: Identifiable, Hashable, Sendable {
     /// Position of this event's calendar in the sidebar order (0 = top). Stamped by `CalendarStore.rebuildDisplay()`;
     /// `EventGrouping` uses it to put the highest calendar's copy on the front of a stack.
     var sourceRank: Int = .max
+    /// The event's calendar is one the user owns (`Source.isOwned`). False for followed calendars even when they
+    /// aren't overlays (shared or read-only calendars). Use `isOwn` to decide defaults.
+    var isOwnCalendar: Bool = true
+    /// On the user's own calendar, not one they merely follow. What default picks (J, the menu bar, the initial
+    /// keyboard focus) should prefer; an explicit selection ignores this.
+    var isOwn: Bool { isOwnCalendar && !isOverlay && !isBusyOnly && !isICS }
 
     /// May change the event's own fields (title, time, ...), as opposed to only its guest list.
     var canModify: Bool { canEdit && (isOrganizer || guestsCanModify) }
@@ -144,7 +153,8 @@ struct CalEvent: Identifiable, Hashable, Sendable {
     /// The meeting the menu bar, J and the initial keyboard focus should point at. Normally the first event that
     /// hasn't ended; but once a video meeting is within `lead` of starting, it takes over from one already under
     /// way (back-to-backs), so J joins what's next rather than what you're leaving.
-    static func nextMeeting(in events: [CalEvent], now: Date = Date(), lead: TimeInterval = joinLead) -> CalEvent? {
+    static func nextMeeting(in allEvents: [CalEvent], now: Date = Date(), lead: TimeInterval = joinLead) -> CalEvent? {
+        let events = allEvents.filter(\.isOwn)
         guard let current = events.first(where: { $0.end > now }) else { return nil }
         guard current.start <= now,
               let soon = events.first(where: { $0.start > now && $0.start <= now.addingTimeInterval(lead) && $0.meetingURL != nil })
@@ -152,12 +162,12 @@ struct CalEvent: Identifiable, Hashable, Sendable {
         return soon
     }
 
-    /// What J should join: the `nextMeeting` among events that actually have a video link (an all-day event or a
+    /// What J should join (own calendars only; followed calendars never supply a default): the `nextMeeting` among events that actually have a video link (an all-day event or a
     /// call-less block that hasn't ended must not shadow a meeting that is under way, #212), plus any other video
     /// meeting that starts at the same time, so the caller can ask which one. Copies of one meeting that sit on several
     /// calendars share a link and count once. One entry means no ambiguity; empty means nothing to join.
     static func joinCandidates(in events: [CalEvent], now: Date = Date(), lead: TimeInterval = joinLead) -> [CalEvent] {
-        let video = events.filter { $0.meetingURL != nil && $0.end > now && !$0.isAllDay }
+        let video = events.filter { $0.isOwn && $0.meetingURL != nil && $0.end > now && !$0.isAllDay }
         guard let pick = nextMeeting(in: video, now: now, lead: lead) else { return [] }
         var seen = Set<URL>()
         return video.filter { $0.id == pick.id || abs($0.start.timeIntervalSince(pick.start)) < 60 }

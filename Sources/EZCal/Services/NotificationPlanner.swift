@@ -21,7 +21,7 @@ enum NotificationPlanner {
     /// notification settings. `now` is injected so this is deterministic in tests.
     static func plan(events: [CalEvent], now: Date, leadMinutes: Int, videoOnly: Bool) -> [PlannedNotification] {
         events
-            .filter { !$0.isAllDay && !$0.isDeclined }
+            .filter { $0.isOwn && !$0.isAllDay && !$0.isDeclined }
             .filter { !videoOnly || $0.meetingURL != nil }
             .compactMap { event -> PlannedNotification? in
                 // Already started (or over): nothing useful to remind about.

@@ -192,6 +192,76 @@ final class KeyboardTests: XCTestCase {
         XCTAssertEqual(store.joinMeetingDecision(), .open(call.meetingURL!))
     }
 
+    // MARK: Default picks prefer the user's own calendars (issue #225)
+
+    private func followed(_ e: CalEvent, overlay: Bool = false, ownCalendar: Bool = true, ics: Bool = false) -> CalEvent {
+        var f = e
+        f.isOverlay = overlay
+        f.isOwnCalendar = ownCalendar
+        if ics { f.sourceId = "ics|x" }
+        return f
+    }
+
+    func testJoinIgnoresFollowedCalendarsEvenIfEarlier() {
+        let store = CalendarStore()
+        let start = Date().addingTimeInterval(-300)
+        let theirs = followed(event(id: "theirs", start: start.addingTimeInterval(-300), minutes: 30), overlay: true)
+        let shared = followed(event(id: "shared", start: start.addingTimeInterval(-200), minutes: 30), ownCalendar: false)
+        let sub = followed(event(id: "sub", start: start.addingTimeInterval(-100), minutes: 30), ics: true)
+        let mine = event(id: "mine", start: start, minutes: 30, meetingURL: URL(string: "https://meet.google.com/mine"))
+        store.upcoming = [theirs, shared, sub, mine]
+        XCTAssertEqual(store.joinMeetingDecision(), .open(mine.meetingURL!))
+        XCTAssertEqual(store.nextMeeting?.id, "mine")
+    }
+
+    func testJoinWithOnlyFollowedCalendarsFindsNothing() {
+        let store = CalendarStore()
+        store.upcoming = [followed(event(id: "theirs", start: Date().addingTimeInterval(-300), minutes: 30), overlay: true)]
+        XCTAssertEqual(store.joinMeetingDecision(), .error("No upcoming meeting with a video link."))
+    }
+
+    func testExplicitlyFocusedFollowedEventStillJoins() {
+        let store = CalendarStore()
+        let theirs = followed(event(id: "theirs", start: Date().addingTimeInterval(-300), minutes: 30), overlay: true)
+        store.calendars = [Source(id: "s", accountId: "a", calendarId: "c", name: "Cal", colorHex: "#fff", kind: .calendar)]
+        store.eventsBySource["s"] = [theirs]
+        store.rebuildDisplay()
+        store.focusedEventID = "theirs"
+        XCTAssertEqual(store.joinMeetingDecision(), .open(theirs.meetingURL!))
+    }
+
+    func testOwnershipRules() {
+        let e = event(id: "e", start: Date(), minutes: 30)
+        XCTAssertTrue(e.isOwn)
+        XCTAssertFalse(followed(e, overlay: true).isOwn)
+        XCTAssertFalse(followed(e, ownCalendar: false).isOwn)
+        XCTAssertFalse(followed(e, ics: true).isOwn)
+        func src(_ role: String, _ kind: Source.Kind = .calendar, id: String = "cal|a|b") -> Source {
+            Source(id: id, accountId: "a", calendarId: "b", name: "n", colorHex: "#fff", kind: kind, accessRole: role)
+        }
+        XCTAssertTrue(src("owner").isOwned)
+        XCTAssertFalse(src("writer").isOwned)
+        XCTAssertFalse(src("reader").isOwned)
+        XCTAssertFalse(src("owner", .person).isOwned)
+        XCTAssertFalse(src("owner", id: "ics|x").isOwned)
+    }
+
+    func testInitialFocusPrefersOwnCalendarEvents() {
+        let store = CalendarStore()
+        let now = Date()
+        let theirs = followed(event(id: "a-theirs", start: now.addingTimeInterval(-60), minutes: 60, meetingURL: nil), overlay: true)
+        let mine = event(id: "b-mine", start: now.addingTimeInterval(600), minutes: 30, meetingURL: nil)
+        store.calendars = [Source(id: "s", accountId: "a", calendarId: "c", name: "Cal", colorHex: "#fff", kind: .calendar)]
+        store.eventsBySource["s"] = [theirs, mine]
+        store.rebuildDisplay()
+        store.focusedEventID = nil
+        store.moveFocus(1)
+        XCTAssertEqual(store.focusedEventID, "b-mine")
+        // Once focused, arrow keys still travel through every event.
+        store.moveFocus(-1)
+        XCTAssertEqual(store.focusedEventID, "a-theirs")
+    }
+
     func testJoinMeetingWithNoFocusAndNoUpcomingShowsError() {
         let store = CalendarStore()
         store.joinMeeting()

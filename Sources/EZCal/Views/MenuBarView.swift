@@ -29,7 +29,7 @@ struct MenuBarView: View {
 
     var body: some View {
         let now = Date()
-        let items = Array(store.upcoming.filter { $0.end > now }.prefix(5))
+        let items = Array(store.upcoming.filter { $0.isOwn && $0.end > now }.prefix(5))
 
         if items.isEmpty {
             Text("Nothing coming up")

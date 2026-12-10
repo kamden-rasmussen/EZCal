@@ -737,12 +737,17 @@ final class CalendarStore {
             for s in sources { group.addTask { await Self.fetch(s, range) } }
             for await r in group { out += r.events }
         }
-        var seen = Set<String>()
-        upcoming = out
-            .filter { !$0.isAllDay && !$0.isDeclined && $0.end > now && seen.insert($0.uid + "\($0.start.timeIntervalSince1970)").inserted }
-            .sorted { $0.start < $1.start }
+        // Own calendars win dedupe (the default calendar's copy first), so a shared invite shows once on the right one.
+        upcoming = UpcomingPlanner.upcoming(from: MyCalendarsSettings.load().apply(to: out), now: now,
+                                            preferredSourceId: defaultSource?.id)
         updateMenuBarText()
         await rescheduleNotifications()
+    }
+
+    /// The "My calendars" setting changed: re-resolve which events are the user's and redo the picks built from them.
+    func myCalendarsChanged() {
+        rebuildDisplay()
+        Task { await refreshUpcoming() }
     }
 
     // MARK: - Meeting notifications
@@ -754,7 +759,7 @@ final class CalendarStore {
     func rescheduleNotifications() async {
         guard !isDemo else { return } // demo data shouldn't queue real system notifications; see sendTestNotification
         let planned = AppSettings.notificationsEnabled
-            ? NotificationPlanner.plan(events: upcoming, now: Date(),
+            ? NotificationPlanner.plan(events: upcoming.filter(\.isOwn), now: Date(),
                                         leadMinutes: AppSettings.notificationLeadMinutes,
                                         videoOnly: AppSettings.notificationVideoOnly)
             : []
@@ -835,8 +840,10 @@ final class CalendarStore {
         var real: [CalEvent] = []
         var busy: [CalEvent] = []
         let rank = Dictionary(sidebarOrderedSources.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let mine = MyCalendarsSettings.load()
         for s in allSources where isVisible(s) {
             for var e in eventsBySource[s.id] ?? [] {
+                e.isOwnCalendar = mine.isOwnCalendar(sourceId: e.sourceId, automatic: e.isOwnCalendar)
                 e.sourceRank = rank[s.id] ?? .max
                 if e.isBusyOnly { busy.append(e); continue }
                 let slot = "\(e.uid)|\(e.start.timeIntervalSince1970)"
