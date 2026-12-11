@@ -75,6 +75,9 @@ final class CalendarStore {
 
     // Keyboard-driven state
     var focusedEventID: String?
+    /// Bumped by sidebar controls (the mini calendar) to ask `ContentView` to take keyboard focus back, so arrows and
+    /// the single-key shortcuts keep working after a click there.
+    var gridFocusRequest = 0
     var deleteRequest: CalEvent?
     /// Set when "J" targets an event that isn't currently in progress — asks for confirmation
     /// instead of joining immediately. See `Store/IdleDeselect.swift`'s neighbor, `joinMeeting()`.
