@@ -525,9 +525,9 @@ struct MiniMonthView: View {
                 HStack {
                     Text(month.formatted(.dateTime.month(.wide).year())).font(.system(size: 13, weight: .semibold))
                     Spacer()
-                    Button { month = c.date(byAdding: .month, value: -1, to: month)! } label: { Image(systemName: "chevron.left").font(.system(size: 11, weight: .semibold)) }
+                    Button { month = c.date(byAdding: .month, value: -1, to: month)!; store.gridFocusRequest += 1 } label: { Image(systemName: "chevron.left").font(.system(size: 11, weight: .semibold)) }
                         .buttonStyle(IconButtonStyle()).accessibilityLabel("Previous month")
-                    Button { month = c.date(byAdding: .month, value: 1, to: month)! } label: { Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)) }
+                    Button { month = c.date(byAdding: .month, value: 1, to: month)!; store.gridFocusRequest += 1 } label: { Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)) }
                         .buttonStyle(IconButtonStyle()).accessibilityLabel("Next month")
                 }
                 .padding(.leading, 4)
@@ -558,7 +558,7 @@ struct MiniMonthView: View {
                             .frame(maxWidth: .infinity).frame(height: 26)
                             .background { if sel { Theme.selection } }
                             .contentShape(Rectangle())
-                            .onTapGesture { store.goToDay(d) }
+                            .onTapGesture { store.goToDay(d); store.gridFocusRequest += 1 }
                             .help(today ? "Jump to today (T)" : "")
                             .accessibilityLabel(d.formatted(.dateTime.weekday(.wide).month(.wide).day()))
                             .accessibilityAddTraits(.isButton)

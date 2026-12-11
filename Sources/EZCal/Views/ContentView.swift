@@ -129,6 +129,7 @@ struct ContentView: View {
         }
         .onAppear { gridFocused = true }
         .onChange(of: store.mode) { _, _ in gridFocused = true }
+        .onChange(of: store.gridFocusRequest) { _, _ in if store.sheet == nil || store.sheet?.blocksGridShortcuts == false { gridFocused = true } }
         .onChange(of: store.sheet?.id) { _, id in if id == nil { gridFocused = true } }
         // The person-picker's search field owns focus while open; hand it back so Esc/P work afterwards.
         .onChange(of: store.showAddPerson) { _, open in if !open { gridFocused = true } }
