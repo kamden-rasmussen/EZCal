@@ -535,7 +535,7 @@ struct MiniMonthView: View {
                 HStack {
                     Text(month.formatted(.dateTime.month(.wide).year())).font(.system(size: 13, weight: .semibold))
                     Spacer()
-                    // Tap gestures rather than Buttons, like the day cells below: those are known to receive clicks here.
+                    // Tap gestures rather than Buttons, like the day cells below (#227: the Buttons did not respond to clicks here).
                     monthStepper("chevron.left", label: "Previous month") { month = c.date(byAdding: .month, value: -1, to: month)! }
                     monthStepper("chevron.right", label: "Next month") { month = c.date(byAdding: .month, value: 1, to: month)! }
                 }
