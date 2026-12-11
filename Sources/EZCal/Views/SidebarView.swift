@@ -509,6 +509,16 @@ struct MiniMonthView: View {
     @Environment(CalendarStore.self) private var store
     @State private var month = Date()
 
+    private func monthStepper(_ symbol: String, label: String, step: @escaping () -> Void) -> some View {
+        Image(systemName: symbol).font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(Theme.text2)
+            .frame(width: 28, height: 28)
+            .contentShape(Rectangle())
+            .onTapGesture { step(); store.gridFocusRequest += 1 }
+            .accessibilityLabel(label)
+            .accessibilityAddTraits(.isButton)
+    }
+
     var body: some View {
         // .everyMinute keeps "today" correct across a midnight rollover on a long-running window,
         // rather than relying on some unrelated re-render to happen to refresh it.
@@ -525,10 +535,9 @@ struct MiniMonthView: View {
                 HStack {
                     Text(month.formatted(.dateTime.month(.wide).year())).font(.system(size: 13, weight: .semibold))
                     Spacer()
-                    Button { month = c.date(byAdding: .month, value: -1, to: month)!; store.gridFocusRequest += 1 } label: { Image(systemName: "chevron.left").font(.system(size: 11, weight: .semibold)) }
-                        .buttonStyle(IconButtonStyle()).accessibilityLabel("Previous month")
-                    Button { month = c.date(byAdding: .month, value: 1, to: month)!; store.gridFocusRequest += 1 } label: { Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)) }
-                        .buttonStyle(IconButtonStyle()).accessibilityLabel("Next month")
+                    // Tap gestures rather than Buttons, like the day cells below: those are known to receive clicks here.
+                    monthStepper("chevron.left", label: "Previous month") { month = c.date(byAdding: .month, value: -1, to: month)! }
+                    monthStepper("chevron.right", label: "Next month") { month = c.date(byAdding: .month, value: 1, to: month)! }
                 }
                 .padding(.leading, 4)
 
