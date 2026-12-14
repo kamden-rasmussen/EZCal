@@ -181,6 +181,7 @@ struct ContentView: View {
         case .upArrow: store.moveFocus(-1); return .handled
         case .return: store.openFocused(); return .handled
         case .escape:
+            if store.isShowingDetail { store.sheet = nil; return .handled }
             if store.focusedEventID != nil { store.focusedEventID = nil; return .handled }
             guard store.hasTemporaryPeople else { return .ignored }
             store.clearTemporaryPeople(); return .handled
