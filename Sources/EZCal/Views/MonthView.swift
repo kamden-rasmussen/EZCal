@@ -185,15 +185,16 @@ private struct MonthCell: View {
             ForEach(Array(shown)) { e in
                 let focused = store.focusedEventID == e.id
                 HStack(spacing: 5) {
-                    Circle().fill(e.color).frame(width: 6, height: 6)
-                    Text(label(e)).font(.system(size: 11)).foregroundStyle(e.isOverlay ? Theme.text2 : Theme.text).lineLimit(1)
+                    monthDot(e)
+                    Text(label(e)).font(.system(size: 11)).foregroundStyle(e.isOverlay ? Theme.text2 : Theme.text)
+                        .strikethrough(e.isDeclined).opacity(e.isDeclined ? 0.5 : 1).lineLimit(1)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 4).frame(height: 17)
                 .background(RoundedRectangle(cornerRadius: 4).stroke(focused ? Theme.accent : Color.clear, lineWidth: 2))
                 .contentShape(Rectangle())
                 .onTapGesture { store.focusedEventID = e.id; store.sheet = .detail(e) }
-                .accessibilityLabel(e.title)
+                .accessibilityLabel(e.title + (e.rsvp.label.map { ", \($0)" } ?? ""))
                 .accessibilityAddTraits(.isButton)
             }
             if all.count > shown.count {
@@ -218,6 +219,16 @@ private struct MonthCell: View {
             store.newDraft(start: start)
         }
         .onTapGesture { store.anchor = day; store.setMode(.day) }
+    }
+
+    /// Filled = accepted, ring = not responded, half-faded = maybe, faded = declined.
+    @ViewBuilder private func monthDot(_ e: CalEvent) -> some View {
+        switch e.rsvp {
+        case .needsAction: Circle().strokeBorder(e.color, lineWidth: 1.5).frame(width: 6, height: 6)
+        case .tentative: Circle().fill(e.color.opacity(0.45)).frame(width: 6, height: 6)
+        case .declined: Circle().fill(e.color.opacity(0.35)).frame(width: 6, height: 6)
+        default: Circle().fill(e.color).frame(width: 6, height: 6)
+        }
     }
 
     private func label(_ e: CalEvent) -> String {

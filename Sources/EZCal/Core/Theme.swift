@@ -114,6 +114,10 @@ struct KeyCap: View {
 /// Diagonal stripes for "busy only" blocks.
 struct Hatch: View {
     let color: Color
+    var spacing: CGFloat = 8
+    var lineWidth: CGFloat = 3
+    var lineOpacity = 0.35
+    var base = 0.08
     var body: some View {
         Canvas { ctx, size in
             var x: CGFloat = -size.height
@@ -121,11 +125,50 @@ struct Hatch: View {
                 var p = Path()
                 p.move(to: CGPoint(x: x, y: size.height))
                 p.addLine(to: CGPoint(x: x + size.height, y: 0))
-                ctx.stroke(p, with: .color(color.opacity(0.35)), lineWidth: 3)
-                x += 8
+                ctx.stroke(p, with: .color(color.opacity(lineOpacity)), lineWidth: lineWidth)
+                x += spacing
             }
         }
-        .background(color.opacity(0.08))
+        .background(color.opacity(base))
+    }
+}
+
+/// An event's fill, varied by your RSVP so unanswered / maybe / accepted read apart at a glance without
+/// relying on color: no reply is hollow (outline from `RSVPOutline`), maybe is striped, accepted is solid.
+struct RSVPFill: View {
+    let color: Color
+    let rsvp: RSVPStatus
+    let tint: Double
+    let shape: RoundedRectangle
+    var body: some View {
+        ZStack {
+            shape.fill(Theme.surface)
+            switch rsvp {
+            case .needsAction:
+                shape.fill(color.opacity(0.05))
+            case .tentative:
+                shape.fill(color.opacity(tint * 0.55))
+                Hatch(color: color, spacing: 7, lineWidth: 2, lineOpacity: 0.3, base: 0).clipShape(shape)
+            default:
+                shape.fill(color.opacity(tint))
+            }
+        }
+    }
+}
+
+struct RSVPOutline: View {
+    let color: Color
+    let rsvp: RSVPStatus
+    let shape: RoundedRectangle
+    var body: some View {
+        switch rsvp {
+        case .needsAction:
+            shape.inset(by: 0.75).strokeBorder(color, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+        case .tentative:
+            shape.strokeBorder(color.opacity(0.6), lineWidth: 1)
+        default:
+            EmptyView()
+        }
     }
 }
 

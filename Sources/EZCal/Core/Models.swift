@@ -47,6 +47,19 @@ enum PersonAccess: Sendable {
     case none       // nothing visible
 }
 
+enum RSVPStatus: Sendable {
+    case none, accepted, needsAction, tentative, declined
+
+    var label: String? {
+        switch self {
+        case .needsAction: return "Not responded"
+        case .tentative: return "Maybe"
+        case .declined: return "Declined"
+        default: return nil
+        }
+    }
+}
+
 struct Attendee: Hashable, Sendable {
     var email: String
     var name: String?
@@ -144,6 +157,16 @@ struct CalEvent: Identifiable, Hashable, Sendable {
     var isICS: Bool { sourceId.hasPrefix("ics|") }
     var meetingProvider: MeetingProvider? { meetingURL.map(MeetingProvider.init(url:)) }
     var selfAttendee: Attendee? { attendees.first { $0.isSelf } }
+    /// Your RSVP, for styling. `.none` for events with no invitation to answer (your own, coworker overlays, busy blocks).
+    var rsvp: RSVPStatus {
+        guard !isOverlay, !isBusyOnly, let r = selfAttendee?.response else { return .none }
+        switch r {
+        case "needsAction": return .needsAction
+        case "tentative": return .tentative
+        case "declined": return .declined
+        default: return .accepted
+        }
+    }
     /// Marked private, so others only see it as "Busy". Shown with a lock to the owner.
     var isPrivate: Bool { visibility == .private }
 

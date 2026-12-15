@@ -456,8 +456,9 @@ struct EventBlock: View {
             // Overlapping same-calendar events now overlay each other at full width (issue #20), so their
             // fill is a touch lighter than a lone event's — that plus the border below keeps a card's own
             // edges (and the edges of whatever it's cascaded over) readable.
-            else { ZStack { shape.fill(Theme.surface); shape.fill(c.opacity(hovering ? 0.28 : (overlapping ? 0.14 : 0.17))) } }
+            else { RSVPFill(color: c, rsvp: event.rsvp, tint: hovering ? 0.28 : (overlapping ? 0.14 : 0.17), shape: shape) }
         }
+        .overlay { RSVPOutline(color: c, rsvp: event.rsvp, shape: shape) }
         .overlay {
             if event.isOverlay { shape.strokeBorder(c.opacity(0.6), lineWidth: event.isBusyOnly ? 1 : 1.5) }
             else if cascaded { shape.strokeBorder(c.opacity(0.35), lineWidth: 1) }
@@ -550,7 +551,8 @@ struct EventBlock: View {
     /// Base hover tooltip, plus the event's time in the secondary time zone (if one is configured) so you don't
     /// have to do the math when scheduling across zones.
     private var helpText: String {
-        let base = event.ownerName.map { "\($0) · \(titleText)" } ?? titleText
+        var base = event.ownerName.map { "\($0) · \(titleText)" } ?? titleText
+        if let r = event.rsvp.label { base += " · \(r)" }
         guard !event.isAllDay, let zone = AppSettings.secondaryTimeZone else { return base }
         return "\(base) · \(ZoneMath.rangeLabel(start: event.start, end: event.end, in: zone))"
     }
@@ -558,7 +560,7 @@ struct EventBlock: View {
     private var accessibilityText: String {
         let who = event.ownerName.map { "\($0): " } ?? ""
         let time = event.start.formatted(date: .omitted, time: .shortened)
-        return "\(who)\(event.isBusyOnly ? "Busy" : event.title), \(time)" + (event.meetingURL != nil ? ", has video call" : "") + (event.isRecurring ? ", repeats" : "") + (event.isPrivate && !event.isBusyOnly ? ", private" : "")
+        return "\(who)\(event.isBusyOnly ? "Busy" : event.title), \(time)" + (event.meetingURL != nil ? ", has video call" : "") + (event.isRecurring ? ", repeats" : "") + (event.isPrivate && !event.isBusyOnly ? ", private" : "") + (event.rsvp.label.map { ", \($0)" } ?? "")
     }
 }
 
@@ -717,13 +719,16 @@ struct AllDayChip: View {
             .padding(.horizontal, 7)
             .frame(maxWidth: .infinity, minHeight: 20, alignment: .leading)
             .background {
-                if event.isOverlay { shape.fill(c.opacity(0.32)) } else { ZStack { shape.fill(Theme.surface); shape.fill(c.opacity(0.17)) } }
+                if event.isOverlay { shape.fill(c.opacity(0.32)) } else { RSVPFill(color: c, rsvp: event.rsvp, tint: 0.17, shape: shape) }
             }
+            .overlay { RSVPOutline(color: c, rsvp: event.rsvp, shape: shape) }
+            .strikethrough(event.isDeclined)
+            .opacity(event.isDeclined ? 0.5 : 1)
             .overlay { if event.isOverlay { shape.strokeBorder(c.opacity(0.6), lineWidth: 1.5) } }
             .overlay { if focused { shape.inset(by: -1.5).strokeBorder(Theme.accent, lineWidth: 2) } }
             .contentShape(shape)
             .onTapGesture { store.focusedEventID = event.id; store.sheet = .detail(event) }
-            .accessibilityLabel("All-day: \(event.title)")
+            .accessibilityLabel("All-day: \(event.title)" + (event.rsvp.label.map { ", \($0)" } ?? ""))
             .accessibilityAddTraits(.isButton)
     }
 }
