@@ -254,6 +254,8 @@ struct EventDraft: Identifiable {
     var recurrence: RecurrenceOption = .none
     /// Google's `visibility`. Not offered (and never written) for EventKit calendars.
     var visibility: EventVisibility = .default
+    /// New Google events with guests list the owning account as an accepted attendee unless turned off here.
+    var includeMe = true
     /// Minutes before the start for each alert. nil = leave alone (new: calendar default; existing: unchanged).
     var alerts: [Int]? = nil
 }

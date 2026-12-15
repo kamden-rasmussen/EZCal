@@ -85,3 +85,20 @@ extension GuestPermissionTests {
         XCTAssertEqual(fresh.map(\.email), ["new@x.com"])
     }
 }
+
+final class IncludeMeTests: XCTestCase {
+    func testAddsMeAcceptedWhenGuestsPresent() {
+        let out = CalendarStore.attendeesIncludingMe([Attendee(email: "a@x.com")], me: "me@x.com", include: true)
+        XCTAssertEqual(out.map(\.email), ["me@x.com", "a@x.com"])
+        let body = CalendarStore.attendeeBody(out, existing: false)
+        XCTAssertEqual(body[0]["responseStatus"] as? String, "accepted")
+        XCTAssertNil(body[1]["responseStatus"])
+    }
+
+    func testSkipsWhenOptedOutNoGuestsOrAlreadyListed() {
+        let g = [Attendee(email: "a@x.com")]
+        XCTAssertEqual(CalendarStore.attendeesIncludingMe(g, me: "me@x.com", include: false).count, 1)
+        XCTAssertTrue(CalendarStore.attendeesIncludingMe([], me: "me@x.com", include: true).isEmpty)
+        XCTAssertEqual(CalendarStore.attendeesIncludingMe([Attendee(email: "ME@x.com")], me: "me@x.com", include: true).count, 1)
+    }
+}

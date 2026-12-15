@@ -945,12 +945,19 @@ final class CalendarStore {
     nonisolated static func attendeeBody(_ attendees: [Attendee], existing: Bool) -> [[String: Any]] {
         attendees.map { a -> [String: Any] in
             var x: [String: Any] = ["email": a.email]
-            if existing { x["responseStatus"] = a.response }
+            if existing || a.isSelf { x["responseStatus"] = a.response }
             if a.isOptional { x["optional"] = true }
             if a.isResource { x["resource"] = true }
             if let n = a.name, !n.isEmpty { x["displayName"] = n }
             return x
         }
+    }
+
+    /// Google doesn't add the organizer to a supplied guest list, so a new event with guests would leave the
+    /// creator off it (no RSVP). Prepend the owning account as accepted unless declined or already listed.
+    nonisolated static func attendeesIncludingMe(_ guests: [Attendee], me: String, include: Bool) -> [Attendee] {
+        guard include, !guests.isEmpty, !guests.contains(where: { $0.email.lowercased() == me.lowercased() }) else { return guests }
+        return [Attendee(email: me, response: "accepted", isSelf: true)] + guests
     }
 
     func save(_ d: EventDraft) async throws { try await save(d, carriedZoomId: nil) }
@@ -1085,7 +1092,8 @@ final class CalendarStore {
             body["reminders"] = EventAlert.googleReminders(alerts)
         }
         if existing != nil || !d.attendees.isEmpty {
-            body["attendees"] = Self.attendeeBody(d.attendees, existing: existing != nil)
+            let list = existing == nil ? Self.attendeesIncludingMe(d.attendees, me: accountId, include: d.includeMe) : d.attendees
+            body["attendees"] = Self.attendeeBody(list, existing: existing != nil)
         }
         if wantsMeet {
             body["conferenceData"] = ["createRequest": [

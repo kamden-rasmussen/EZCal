@@ -232,6 +232,7 @@ struct EventEditorView: View {
         row("person.2", top: true) {
             VStack(alignment: .leading, spacing: 10) {
                 FlowLayout(spacing: 6) {
+                    if showsMeChip { meChip }
                     ForEach(guests, id: \.email) { a in guestChip(a) }
                 }
                 TextField("Add people…", text: $attendeeQuery)
@@ -285,6 +286,22 @@ struct EventEditorView: View {
             }
         }
         .padding(.bottom, 14)
+    }
+
+    /// A new Google event with guests lists you as an attendee by default; this chip lets you opt out.
+    private var showsMeChip: Bool { isNew && !isEK && !guests.isEmpty }
+
+    private var meChip: some View {
+        let on = draft.includeMe
+        return HStack(spacing: 7) {
+            Text("Me").font(.system(size: 13)).foregroundStyle(on ? Theme.text : Theme.text3)
+            Button { draft.includeMe.toggle() } label: {
+                Image(systemName: on ? "xmark" : "plus").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.text3)
+            }
+            .buttonStyle(.plain).accessibilityLabel(on ? "Remove me from guests" : "Add me to guests")
+        }
+        .padding(.leading, 10).padding(.trailing, 8).frame(height: 28)
+        .overlay(Capsule().stroke(Theme.line, lineWidth: 1))
     }
 
     private func guestChip(_ a: Attendee) -> some View {
