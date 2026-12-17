@@ -101,6 +101,29 @@ final class EventKitService: @unchecked Sendable {
         }
     }
 
+    // MARK: RSVP
+
+    struct RSVPError: LocalizedError {
+        var errorDescription: String? { "Couldn't change your response. Respond from the Calendar app instead." }
+    }
+
+    /// EventKit has no public API to answer an invitation (`EKParticipant.participantStatus` is read-only), so this
+    /// sets it by key-value coding and saves. It re-reads the event afterwards and throws if the change didn't stick.
+    func setResponse(_ event: CalEvent, to response: String) throws {
+        let status: EKParticipantStatus
+        switch response {
+        case "accepted": status = .accepted
+        case "tentative": status = .tentative
+        case "declined": status = .declined
+        default: throw RSVPError()
+        }
+        guard let ek = find(event), let me = ek.attendees?.first(where: { $0.isCurrentUser }) else { throw RSVPError() }
+        me.setValue(status.rawValue, forKey: "participantStatus")
+        try store.save(ek, span: .thisEvent, commit: true)
+        store.reset()
+        guard let fresh = find(event), fresh.attendees?.first(where: { $0.isCurrentUser })?.participantStatus == status else { throw RSVPError() }
+    }
+
     // MARK: Writes
 
     /// `notes == nil` leaves the existing notes untouched. For all-day events `end` is the inclusive last day.

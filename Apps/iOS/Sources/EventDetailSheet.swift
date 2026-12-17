@@ -1,6 +1,4 @@
 import SwiftUI
-import EventKit
-import EventKitUI
 
 struct EventDetailSheet: View {
     let event: CalEvent
@@ -12,7 +10,7 @@ struct EventDetailSheet: View {
     @State private var suggestions: [DirectoryPerson] = []
     @State private var addingGuest = false
     @State private var addError: String?
-    @State private var respondEvent: EKEvent?
+    @State private var rsvpError: String?
     // Glass at half height, fading to an opaque sheet at the tall detent. A full-height (.large) sheet makes iOS
     // swap to opaque in one frame, so the tall detent stays just short of full and the fade is ours.
     private static let tall = PresentationDetent.fraction(0.94)
@@ -67,6 +65,21 @@ struct EventDetailSheet: View {
                 if !guests.isEmpty || event.canAddGuests { attendeesSection }
                 if !event.notes.isEmpty {
                     Section("Notes") { Text(event.notes) }
+                }
+                if canRSVP {
+                    Section {
+                        HStack(spacing: 8) {
+                            ForEach([("Accept", "accepted"), ("Maybe", "tentative"), ("Decline", "declined")], id: \.1) { label, value in
+                                Button(label) { respond(value) }
+                                    .buttonStyle(.bordered)
+                                    .tint(event.selfAttendee?.response == value ? .accentColor : .gray)
+                                    .frame(maxWidth: .infinity)
+                            }
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("rsvpRow")
+                        if let rsvpError { Text(rsvpError).font(.footnote).foregroundStyle(.red) }
+                    } header: { Text("Your response") }
                 }
                 if canDuplicate || canDelete {
                     Section {
@@ -124,19 +137,17 @@ struct EventDetailSheet: View {
         .presentationDetents([.medium, Self.tall], selection: $detent)
     }
 
-    private var guests: [Attendee] { event.attendees.filter { !$0.isResource } }
-
-    /// EventKit participants are read-only, so for those this only displays. Google RSVP goes through the
-    /// shared `store.rsvp`, but that needs a signed-in Google account, and iOS has no Google sign-in UI
-    /// yet (#37), so the buttons only appear for a non-EventKit event once an account exists.
-    private var canRSVP: Bool {
-        event.selfAttendee != nil && !event.isOverlay && !event.isEventKit && !event.isICS && !store.accounts.isEmpty
+    private func respond(_ value: String) {
+        rsvpError = nil
+        Task { await store.rsvp(event, value, keepSheetOpen: true); if let m = store.errorMessage { rsvpError = m; store.errorMessage = nil } }
     }
 
-    /// Apple doesn't let apps set your response on an invitation, so for EventKit events we hand off to the
-    /// system event viewer, which shows Accept / Maybe / Decline.
-    private var canRespondInApple: Bool {
-        event.isEventKit && event.selfAttendee != nil && !event.isOverlay && !guests.isEmpty
+    private var guests: [Attendee] { event.attendees.filter { !$0.isResource } }
+
+    /// Apple Calendar invites are answered through EventKit; Google ones through the shared `store.rsvp`, which
+    /// needs a signed-in Google account (none on iOS yet, #37).
+    private var canRSVP: Bool {
+        event.selfAttendee != nil && !event.isOverlay && !event.isICS && !event.isBusyOnly && (event.isEventKit || !store.accounts.isEmpty)
     }
 
     private var attendeesSection: some View {
@@ -152,34 +163,7 @@ struct EventDetailSheet: View {
                 .accessibilityLabel("\(a.display), \(Self.statusText(a.response))")
                 .accessibilityIdentifier("attendeeRow")
             }
-            if canRSVP {
-                HStack {
-                    Text("Going?")
-                    Spacer()
-                    ForEach([("Yes", "accepted"), ("Maybe", "tentative"), ("No", "declined")], id: \.1) { label, value in
-                        Button(label) { Task { await store.rsvp(event, value, keepSheetOpen: true) } }
-                            .buttonStyle(.bordered)
-                            .tint(event.selfAttendee?.response == value ? .accentColor : .gray)
-                    }
-                }
-                .accessibilityIdentifier("rsvpRow")
-            }
-            if canRespondInApple {
-                Button {
-                    respondEvent = EventKitService.shared.find(event)
-                } label: {
-                    HStack {
-                        Label("Respond to invite", systemImage: "envelope.badge")
-                        Spacer()
-                        Text(event.rsvp.label ?? "Accepted").foregroundStyle(.secondary)
-                    }
-                }
-                .accessibilityIdentifier("respondButton")
-            }
             if event.canAddGuests { addGuestRows }
-        }
-        .sheet(item: $respondEvent) { ev in
-            InviteResponseView(event: ev).ignoresSafeArea()
         }
         .task(id: guestQuery) { await searchSuggestions() }
     }
@@ -295,31 +279,5 @@ struct EventDetailSheet: View {
     private var whenText: String {
         let day = event.start.formatted(.dateTime.weekday().month().day())
         return event.isAllDay ? "\(day), all day" : "\(day), \(timeText(event))"
-    }
-}
-
-extension EKEvent: @retroactive Identifiable {
-    public var id: String { (eventIdentifier ?? "") + startDate.description }
-}
-
-/// The system event viewer; for an invitation it offers Accept / Maybe / Decline.
-struct InviteResponseView: UIViewControllerRepresentable {
-    let event: EKEvent
-    @Environment(\.dismiss) private var dismiss
-
-    func makeUIViewController(context: Context) -> UINavigationController {
-        let vc = EKEventViewController()
-        vc.event = event
-        vc.allowsEditing = false
-        vc.allowsCalendarPreview = false
-        vc.delegate = context.coordinator
-        vc.navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .done, primaryAction: UIAction { _ in dismiss() })
-        return UINavigationController(rootViewController: vc)
-    }
-    func updateUIViewController(_ vc: UINavigationController, context: Context) {}
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    final class Coordinator: NSObject, EKEventViewDelegate {
-        func eventViewController(_ controller: EKEventViewController, didCompleteWith action: EKEventViewAction) {}
     }
 }

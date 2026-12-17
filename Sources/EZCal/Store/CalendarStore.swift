@@ -1216,6 +1216,9 @@ final class CalendarStore {
                     var n = ev; n.attendees = Self.attendeesSettingSelfResponse(ev.attendees, to: response); return n
                 }
                 rebuildDisplay()
+            } else if e.isEventKit {
+                try EventKitService.shared.setResponse(e, to: response)
+                await reload()
             } else {
                 let list = e.attendees.map { a -> [String: Any] in
                     var x: [String: Any] = ["email": a.email, "responseStatus": a.isSelf ? response : a.response]
