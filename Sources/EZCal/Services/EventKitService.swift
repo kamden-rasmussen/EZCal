@@ -92,7 +92,7 @@ final class EventKitService: @unchecked Sendable {
     }
 
     /// Recurring occurrences share an identifier, so match on start time too.
-    private func find(_ event: CalEvent) -> EKEvent? {
+    func find(_ event: CalEvent) -> EKEvent? {
         guard let cal = store.calendar(withIdentifier: event.calendarId) else { return nil }
         let pred = store.predicateForEvents(withStart: event.start.addingTimeInterval(-60),
                                             end: event.end.addingTimeInterval(60), calendars: [cal])

@@ -1,4 +1,6 @@
 import SwiftUI
+import EventKit
+import EventKitUI
 
 struct EventDetailSheet: View {
     let event: CalEvent
@@ -10,6 +12,7 @@ struct EventDetailSheet: View {
     @State private var suggestions: [DirectoryPerson] = []
     @State private var addingGuest = false
     @State private var addError: String?
+    @State private var respondEvent: EKEvent?
     // Glass at half height, fading to an opaque sheet at the tall detent. A full-height (.large) sheet makes iOS
     // swap to opaque in one frame, so the tall detent stays just short of full and the fade is ours.
     private static let tall = PresentationDetent.fraction(0.94)
@@ -130,6 +133,12 @@ struct EventDetailSheet: View {
         event.selfAttendee != nil && !event.isOverlay && !event.isEventKit && !event.isICS && !store.accounts.isEmpty
     }
 
+    /// Apple doesn't let apps set your response on an invitation, so for EventKit events we hand off to the
+    /// system event viewer, which shows Accept / Maybe / Decline.
+    private var canRespondInApple: Bool {
+        event.isEventKit && event.selfAttendee != nil && !event.isOverlay && !guests.isEmpty
+    }
+
     private var attendeesSection: some View {
         Section("\(guests.count) \(guests.count == 1 ? "guest" : "guests")") {
             ForEach(guests, id: \.email) { a in
@@ -155,7 +164,22 @@ struct EventDetailSheet: View {
                 }
                 .accessibilityIdentifier("rsvpRow")
             }
+            if canRespondInApple {
+                Button {
+                    respondEvent = EventKitService.shared.find(event)
+                } label: {
+                    HStack {
+                        Label("Respond to invite", systemImage: "envelope.badge")
+                        Spacer()
+                        Text(event.rsvp.label ?? "Accepted").foregroundStyle(.secondary)
+                    }
+                }
+                .accessibilityIdentifier("respondButton")
+            }
             if event.canAddGuests { addGuestRows }
+        }
+        .sheet(item: $respondEvent) { ev in
+            InviteResponseView(event: ev).ignoresSafeArea()
         }
         .task(id: guestQuery) { await searchSuggestions() }
     }
@@ -271,5 +295,31 @@ struct EventDetailSheet: View {
     private var whenText: String {
         let day = event.start.formatted(.dateTime.weekday().month().day())
         return event.isAllDay ? "\(day), all day" : "\(day), \(timeText(event))"
+    }
+}
+
+extension EKEvent: @retroactive Identifiable {
+    public var id: String { (eventIdentifier ?? "") + startDate.description }
+}
+
+/// The system event viewer; for an invitation it offers Accept / Maybe / Decline.
+struct InviteResponseView: UIViewControllerRepresentable {
+    let event: EKEvent
+    @Environment(\.dismiss) private var dismiss
+
+    func makeUIViewController(context: Context) -> UINavigationController {
+        let vc = EKEventViewController()
+        vc.event = event
+        vc.allowsEditing = false
+        vc.allowsCalendarPreview = false
+        vc.delegate = context.coordinator
+        vc.navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .done, primaryAction: UIAction { _ in dismiss() })
+        return UINavigationController(rootViewController: vc)
+    }
+    func updateUIViewController(_ vc: UINavigationController, context: Context) {}
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    final class Coordinator: NSObject, EKEventViewDelegate {
+        func eventViewController(_ controller: EKEventViewController, didCompleteWith action: EKEventViewAction) {}
     }
 }
