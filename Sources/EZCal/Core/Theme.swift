@@ -172,6 +172,22 @@ struct RSVPOutline: View {
     }
 }
 
+/// The calendar-color dot beside an event, varied by RSVP: filled = accepted, ring = not responded,
+/// faded = maybe / declined.
+struct RSVPDot: View {
+    let color: Color
+    let rsvp: RSVPStatus
+    var size: CGFloat = 6
+    var body: some View {
+        switch rsvp {
+        case .needsAction: Circle().strokeBorder(color, lineWidth: max(1.5, size / 5)).frame(width: size, height: size)
+        case .tentative: Circle().fill(color.opacity(0.45)).frame(width: size, height: size)
+        case .declined: Circle().fill(color.opacity(0.35)).frame(width: size, height: size)
+        default: Circle().fill(color).frame(width: size, height: size)
+        }
+    }
+}
+
 struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

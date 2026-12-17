@@ -71,10 +71,12 @@ struct MonthView: View {
                     .background(Circle().fill(isToday ? Color.accentColor : .clear))
                 ForEach(evs.prefix(2)) { ev in
                     Text(ev.title.isEmpty ? "(No title)" : ev.title)
-                        .font(.system(size: 8)).lineLimit(1)
+                        .font(.system(size: 8)).strikethrough(ev.isDeclined).lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 2)
-                        .background(ev.color.opacity(ev.isAllDay ? 0.45 : 0.22), in: RoundedRectangle(cornerRadius: 2))
+                        .background { RSVPFill(color: ev.color, rsvp: ev.rsvp, tint: ev.isAllDay ? 0.45 : 0.22, shape: RoundedRectangle(cornerRadius: 2)) }
+                        .overlay { RSVPOutline(color: ev.color, rsvp: ev.rsvp, shape: RoundedRectangle(cornerRadius: 2)) }
+                        .opacity(ev.isDeclined ? 0.5 : 1)
                 }
                 if evs.count > 2 {
                     Text("+\(evs.count - 2)").font(.system(size: 8)).foregroundStyle(.secondary)
@@ -157,9 +159,9 @@ private struct MonthRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Circle().fill(event.color).frame(width: 10, height: 10).padding(.top, 5)
+            RSVPDot(color: event.color, rsvp: event.rsvp, size: 10).padding(.top, 5)
             VStack(alignment: .leading, spacing: 2) {
-                Text(event.title.isEmpty ? "(No title)" : event.title).font(.body)
+                Text(event.title.isEmpty ? "(No title)" : event.title).font(.body).strikethrough(event.isDeclined)
                 Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
                 if !event.location.isEmpty {
                     Text(event.location).font(.footnote).foregroundStyle(.secondary).lineLimit(1)

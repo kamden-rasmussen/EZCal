@@ -138,11 +138,11 @@ struct AgendaRow: View {
                     ForEach(calendars.prefix(4)) { Circle().fill($0.color).frame(width: 10, height: 10) }
                 }.padding(.top, 5)
             } else {
-                Circle().fill(event.color).frame(width: 10, height: 10).padding(.top, 5)
+                RSVPDot(color: event.color, rsvp: event.rsvp, size: 10).padding(.top, 5)
             }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
-                    Text(event.title.isEmpty ? "(No title)" : event.title).font(.body)
+                    Text(event.title.isEmpty ? "(No title)" : event.title).font(.body).strikethrough(event.isDeclined)
                     if event.isPrivate && !event.isBusyOnly {
                         Image(systemName: "lock.fill").font(.caption).foregroundStyle(.secondary)
                             .accessibilityLabel("Private")

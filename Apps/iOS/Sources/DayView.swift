@@ -332,9 +332,12 @@ struct DayView: View {
                     VStack(spacing: 4) {
                         ForEach(allDay[i]) { ev in
                             Button { store.sheet = .detail(ev) } label: {
-                                Text(ev.title).font(.footnote).lineLimit(1)
+                                Text(ev.title).font(.footnote).strikethrough(ev.isDeclined).lineLimit(1)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(6).background(ev.color.opacity(0.25), in: RoundedRectangle(cornerRadius: 6))
+                                    .padding(6)
+                                    .background { RSVPFill(color: ev.color, rsvp: ev.rsvp, tint: 0.25, shape: RoundedRectangle(cornerRadius: 6)) }
+                                    .overlay { RSVPOutline(color: ev.color, rsvp: ev.rsvp, shape: RoundedRectangle(cornerRadius: 6)) }
+                                    .opacity(ev.isDeclined ? 0.5 : 1)
                             }.buttonStyle(.plain)
                             .accessibilityIdentifier(pad ? "allDayEventPad" : "allDayEvent")
                         }
@@ -362,10 +365,12 @@ struct DayView: View {
                         let shown = allDay[i].count > 2 ? 1 : allDay[i].count
                         ForEach(allDay[i].prefix(shown)) { ev in
                             Button { store.sheet = .detail(ev) } label: {
-                                Text(ev.title).font(.system(size: 10)).lineLimit(1).minimumScaleFactor(0.8)
+                                Text(ev.title).font(.system(size: 10)).strikethrough(ev.isDeclined).lineLimit(1).minimumScaleFactor(0.8)
                                     .padding(.horizontal, 3).padding(.vertical, 1)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .background(ev.color.opacity(0.25), in: RoundedRectangle(cornerRadius: 3))
+                                    .background { RSVPFill(color: ev.color, rsvp: ev.rsvp, tint: 0.25, shape: RoundedRectangle(cornerRadius: 3)) }
+                                    .overlay { RSVPOutline(color: ev.color, rsvp: ev.rsvp, shape: RoundedRectangle(cornerRadius: 3)) }
+                                    .opacity(ev.isDeclined ? 0.5 : 1)
                             }.buttonStyle(.plain)
                             .accessibilityIdentifier(i < lead || i >= lead + visible ? "weekAllDayEventPad" : "weekAllDayEvent")
                         }
@@ -637,6 +642,7 @@ struct DayView: View {
                               radius: CGFloat, live: Bool, selected: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             (e.isPrivate && !e.isBusyOnly ? Text(Image(systemName: "lock.fill")) + Text(" ") + Text(e.title) : Text(e.title))
+                .strikethrough(e.isDeclined)
                 .font(single ? .caption.bold() : .system(size: narrow ? 10 : 11, weight: .bold))
                 .lineLimit(max(Int((h - 6) / (single ? 14 : 12)), 1)).minimumScaleFactor(single ? 1 : 0.85)
             if h > (single ? 40 : 34) && !narrow {
@@ -646,10 +652,12 @@ struct DayView: View {
         }
         .padding(narrow ? 2 : (single ? 4 : 3))
         .frame(width: w - 2, height: h, alignment: .topLeading)
-        .background(e.color.opacity(live ? 0.4 : 0.25), in: RoundedRectangle(cornerRadius: radius))
+        .background { RSVPFill(color: e.color, rsvp: e.rsvp, tint: live ? 0.4 : 0.25, shape: RoundedRectangle(cornerRadius: radius)) }
         .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: radius))
         .overlay(alignment: .leading) { Rectangle().fill(e.color).frame(width: single ? 3 : 2) }
         .clipShape(RoundedRectangle(cornerRadius: radius))
+        .overlay { RSVPOutline(color: e.color, rsvp: e.rsvp, shape: RoundedRectangle(cornerRadius: radius)) }
+        .opacity(e.isDeclined ? 0.5 : 1)
         .overlay { if selected { RoundedRectangle(cornerRadius: radius).stroke(e.color, lineWidth: 2) } }
     }
 
