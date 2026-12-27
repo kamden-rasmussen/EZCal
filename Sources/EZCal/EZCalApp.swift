@@ -50,6 +50,8 @@ struct EZCalApp: App {
                 Divider()
                 Button("Day") { store.setMode(.day) }.keyboardShortcut("1")
                 Button("3 Day") { store.setMode(.threeDay) }.keyboardShortcut("5")
+                Button("8 Day") { store.setMode(.eightDay) }.keyboardShortcut("8")
+                Button("10 Day") { store.setMode(.tenDay) }.keyboardShortcut("0")
                 Button("Work Week (Mon–Fri)") { store.setMode(.workWeek) }.keyboardShortcut("2")
                 Button("Week") { store.setMode(.week) }.keyboardShortcut("3")
                 Button("Month") { store.setMode(.month) }.keyboardShortcut("4")

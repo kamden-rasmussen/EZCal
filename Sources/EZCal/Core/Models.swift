@@ -284,20 +284,34 @@ struct EventDraft: Identifiable {
 }
 
 enum ViewMode: String, CaseIterable, Identifiable {
-    case day, threeDay, workWeek, week, month
+    case day, threeDay, eightDay, tenDay, workWeek, week, month
     var id: String { rawValue }
-    /// Columns of a plain consecutive-day grid (Day / 3 Day); nil for the week-style and month modes.
+    /// Columns of a plain consecutive-day grid (Day / 3, 8, 10 Day); nil for the week-style and month modes.
     var consecutiveDayCount: Int? {
         switch self {
         case .day: return 1
         case .threeDay: return 3
+        case .eightDay: return 8
+        case .tenDay: return 10
         case .workWeek, .week, .month: return nil
+        }
+    }
+    /// Label for the Mac view switcher, where all modes sit side by side.
+    var shortTitle: String {
+        switch self {
+        case .threeDay: return "3D"
+        case .eightDay: return "8D"
+        case .tenDay: return "10D"
+        case .workWeek: return "Work"
+        case .day, .week, .month: return title
         }
     }
     var title: String {
         switch self {
         case .day: return "Day"
         case .threeDay: return "3 Day"
+        case .eightDay: return "8 Day"
+        case .tenDay: return "10 Day"
         case .workWeek: return "Work week"
         case .week: return "Week"
         case .month: return "Month"

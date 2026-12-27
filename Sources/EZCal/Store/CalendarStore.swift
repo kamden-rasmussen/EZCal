@@ -207,8 +207,8 @@ final class CalendarStore {
     var visibleDays: [Date] {
         let c = cal
         switch mode {
-        case .day, .threeDay:
-            // Day / 3 Day: `anchor` is the leftmost day, followed by consecutive days.
+        case .day, .threeDay, .eightDay, .tenDay:
+            // Day / 3, 8, 10 Day: `anchor` is the leftmost day, followed by consecutive days.
             let start = c.startOfDay(for: anchor)
             return (0..<(mode.consecutiveDayCount ?? 1)).map { c.date(byAdding: .day, value: $0, to: start)! }
         case .workWeek where Self.continuousWeekScroll, .week where Self.continuousWeekScroll:
@@ -254,7 +254,7 @@ final class CalendarStore {
     private var baseFetchRange: Range<Date> {
         let c = cal
         switch mode {
-        case .day, .threeDay:
+        case .day, .threeDay, .eightDay, .tenDay:
             let n = mode.consecutiveDayCount ?? 1
             return c.startOfDay(for: anchor)..<c.date(byAdding: .day, value: n, to: c.startOfDay(for: anchor))!
         case .workWeek where Self.continuousWeekScroll, .week where Self.continuousWeekScroll:
@@ -280,7 +280,7 @@ final class CalendarStore {
         switch mode {
         case .day: return (anchor.formatted(.dateTime.weekday(.wide).month(.wide).day()), year)
         case .month: return (anchor.formatted(.dateTime.month(.wide)), year)
-        case .week, .workWeek, .threeDay:
+        case .week, .workWeek, .threeDay, .eightDay, .tenDay:
             guard let f = days.first, let l = days.last else { return ("", year) }
             let sameMonth = cal.isDate(f, equalTo: l, toGranularity: .month)
             let main = sameMonth
@@ -299,7 +299,7 @@ final class CalendarStore {
     func step(_ n: Int) {
         let c = cal
         switch mode {
-        case .day, .threeDay: anchor = c.date(byAdding: .day, value: n * (mode.consecutiveDayCount ?? 1), to: anchor)!
+        case .day, .threeDay, .eightDay, .tenDay: anchor = c.date(byAdding: .day, value: n * (mode.consecutiveDayCount ?? 1), to: anchor)!
         case .week, .workWeek: anchor = c.date(byAdding: .weekOfYear, value: n, to: anchor)!
         case .month: anchor = c.date(byAdding: .month, value: n, to: anchor)!
         }

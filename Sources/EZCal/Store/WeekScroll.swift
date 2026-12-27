@@ -41,7 +41,7 @@ extension CalendarStore {
             return WeekScrollMath.firstColumnDay(onOrAfter: mondayStart(d), rule: .monFri, cal: cal)
         case .week:
             return WeekScrollMath.firstColumnDay(onOrAfter: weekStart(d), rule: weekColumns.rule, cal: cal)
-        case .day, .threeDay, .month:
+        case .day, .threeDay, .eightDay, .tenDay, .month:
             return d
         }
     }

@@ -36,7 +36,7 @@ struct ContentView: View {
                             // focus survives a mode switch instead of being left on the view that was just removed.
                             ZStack {
                                 switch store.mode {
-                                case .day, .threeDay: TimeGridView(days: store.visibleDays)
+                                case .day, .threeDay, .eightDay, .tenDay: TimeGridView(days: store.visibleDays)
                                 case .workWeek, .week: WeekScrollView()
                                 case .month: MonthView()
                                 }
@@ -195,6 +195,8 @@ struct ContentView: View {
         case "d": store.setMode(.day)
         case "3": store.setMode(.threeDay)
         case "5": store.setMode(.workWeek)
+        case "8": store.setMode(.eightDay)
+        case "0": store.setMode(.tenDay)
         case "w": store.setMode(.week)
         case "m": store.setMode(.month)
         case "[": store.step(-1)
@@ -239,15 +241,17 @@ struct ModePicker: View {
             ForEach(ViewMode.allCases) { m in
                 let on = store.mode == m
                 Button { store.setMode(m) } label: {
-                    Text(m.title)
+                    Text(m.shortTitle)
                         .font(.system(size: 12.5, weight: .medium))
+                        .lineLimit(1).fixedSize()
                         .foregroundStyle(on ? Theme.text : Theme.text2)
-                        .padding(.horizontal, 10).frame(height: 24)
+                        .padding(.horizontal, 7).frame(height: 24)
                         .background(RoundedRectangle(cornerRadius: 7).fill(on ? Theme.surface : Color.clear)
                             .shadow(color: .black.opacity(on ? 0.15 : 0), radius: 1, y: 1))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(m.title)
                 .accessibilityAddTraits(on ? .isSelected : [])
                 .help(help(m))
             }
@@ -262,6 +266,8 @@ struct ModePicker: View {
         switch m {
         case .day: return "Day (D)"
         case .threeDay: return "3 Day (3)"
+        case .eightDay: return "8 Day (8)"
+        case .tenDay: return "10 Day (0)"
         case .workWeek: return "Work week, Mon–Fri (5)"
         case .week: return "Week (W)"
         case .month: return "Month (M)"
@@ -306,12 +312,13 @@ struct TopBar: View {
         ViewThatFits(in: .horizontal) {
             bar(wideSearch: true)
             bar(wideSearch: false)
+            bar(wideSearch: false, menuPicker: true)
         }
         .frame(height: 56)
         .background(WindowDragArea())
     }
 
-    private func bar(wideSearch: Bool) -> some View {
+    private func bar(wideSearch: Bool, menuPicker: Bool = false) -> some View {
         let parts = store.titleParts
         return HStack(spacing: 12) {
             HStack(spacing: 2) {
@@ -355,7 +362,15 @@ struct TopBar: View {
             .help("Search or run a command (⌘K)")
             .accessibilityLabel("Search or run a command")
 
-            ModePicker()
+            if menuPicker {
+                Menu(store.mode.title) {
+                    ForEach(ViewMode.allCases) { m in Button(m.title) { store.setMode(m) } }
+                }
+                .fixedSize()
+                .accessibilityLabel("View")
+            } else {
+                ModePicker()
+            }
 
             Button { store.newDraft() } label: {
                 HStack(spacing: 7) {

@@ -117,6 +117,16 @@ final class NavigationTests: XCTestCase {
         XCTAssertTrue(s.visibleDays.contains { c.isDate($0, inSameDayAs: target) })
     }
 
+    func testEightAndTenDayShowConsecutiveDaysAndPageByTheirLength() {
+        for (mode, n) in [(ViewMode.eightDay, 8), (.tenDay, 10)] {
+            let s = store(mode)
+            let first = s.visibleDays[0]
+            XCTAssertEqual(s.visibleDays.count, n)
+            s.step(1)
+            XCTAssertEqual(s.visibleDays[0], s.cal.date(byAdding: .day, value: n, to: first))
+        }
+    }
+
     func testThreeDayViewModeBasics() {
         XCTAssertEqual(ViewMode(rawValue: "threeDay"), .threeDay)
         XCTAssertEqual(ViewMode.threeDay.title, "3 Day")
